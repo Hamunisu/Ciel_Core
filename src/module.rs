@@ -88,7 +88,7 @@ pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
 
     let mut res = String::new();
 
-    match flights.binary_search_by(|data| (data.dep.as_str(), data.arr.as_str()).cmp(&(&icao_dep, &icao_arr))) {
+    match flights.binary_search_by(|data| (data.dep, data.arr).cmp(&(&icao_dep, &icao_arr))) {
         Ok(found) => {
             let flight = &flights[found];
             let flight_len = flight.num.len();

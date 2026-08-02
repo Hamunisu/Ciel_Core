@@ -15,8 +15,8 @@ struct IcaoData {
 
 #[derive(Deserialize, Debug)]
 struct FlightsData {
-    dep: String,
-    arr: String,
+    dep: &'static str,
+    arr: &'static str,
     num: Vec<u16>,
 }
 
