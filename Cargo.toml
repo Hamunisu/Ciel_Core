@@ -1,6 +1,6 @@
 [package]
 name = "ciel_core2"
-version = "2.0.6"
+version = "2.0.7"
 edition = "2024"
 
 [lib]
@@ -11,6 +11,7 @@ name = "ciel_core2"
 lto = true
 strip = true
 panic = 'abort'
+codegen-units = 1
 
 [package.metadata.wasm-pack.profile.release]
 wasm-opt = ["--enable-bulk-memory", "-Os"]
