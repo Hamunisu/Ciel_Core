@@ -19,5 +19,8 @@
 本リポジトリはロジックの透明性のために公開されています  
 シリアライズされたデータ（icao.ciel等）は同梱していませんのでビルドには別途postcard形式のデータが必要です  
 
+## Third Party Licenses
+[ライセンスについて](https://hamunisu.github.io/Ciel_Airlines/html/licenses.html)
+
 ## コピーライト
 © 2026 Hamunisu / Ciel Japan Airlines
