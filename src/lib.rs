@@ -1,4 +1,4 @@
-// update: 2026/08/16
+// update: 2026/08/26
 
 use serde::Deserialize;
 use std::sync::OnceLock;
