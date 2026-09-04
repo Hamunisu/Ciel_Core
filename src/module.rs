@@ -1,36 +1,21 @@
+use std::fmt::Write;
+
 use crate::{FLIGHTS_BYTES, FLIGHTS_DATA, FlightsData, ICAO_BYTES, ICAO_DATA, IcaoData};
 
-// スクリプト対策 (in lib::search)
-pub(crate) fn escape(content: &str) -> String {
-    let mut escaped = String::new();
-
-    let replaced_content = content.replace("　", "").replace(" ", "");
-
-    for c in replaced_content.chars() {
-        match c {
-            '&' => escaped.push_str("&amp;"),
-            '<' => escaped.push_str("&lt;"),
-            '>' => escaped.push_str("&gt;"),
-            '"' => escaped.push_str("&quot;"),
-            '\'' => escaped.push_str("&#39;"),
-            _ => escaped.push(c),
-        }
-    }
-
-    escaped
-}
-
 // 3or 4文字以内かつアルファベットであるかの確認 (in input_check)
-fn format_check(input: &str) -> Result<String, String> {
+fn format_check(input: &str) -> Result<&str, String> {
     if (input.len() == 3 || input.len() == 4) && input.chars().all(|c| c.is_ascii_alphanumeric()) {
-        Ok(input.to_string())
+        Ok(input)
     } else {
         Err("<p>ICAOもしくはIATAで入力してください</p>".to_string())
     }
 }
 
 // inputが適切かどうか確認 (in lib::search)
-pub(crate) fn input_check(departure: &str, arrival: &str) -> Result<(String, String), String> {
+pub(crate) fn input_check<'a>(
+    departure: &'a str,
+    arrival: &'a str,
+) -> Result<(&'a str, &'a str), String> {
     // 入力確認処理
     if departure.is_empty() && arrival.is_empty() {
         Err("<p>空港名を入力してください</p>".to_string())
@@ -59,11 +44,11 @@ fn get_flights() -> &'static Vec<FlightsData> {
     })
 }
 
-fn airport(input: &str) -> Result<String, String> {
+fn airport(input: &str) -> Result<&'static str, String> {
     let icao_data = get_icao();
 
     match icao_data.binary_search_by(|data| data.input.cmp(input)) {
-        Ok(found) => Ok(icao_data[found].icao.to_string()),
+        Ok(found) => Ok(icao_data[found].icao),
         Err(_) => Err("入力エラー".to_string()),
     }
 }
@@ -86,26 +71,37 @@ pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
         }
     };
 
-    let mut res = String::new();
-
-    match flights.binary_search_by(|data| (data.dep, data.arr).cmp(&(&icao_dep, &icao_arr))) {
+    match flights.binary_search_by(|data| (data.dep, data.arr).cmp(&(icao_dep, icao_arr))) {
         Ok(found) => {
             let flight = &flights[found];
             let flight_len = flight.num.len();
-            res.push_str(&format!(r#"<p>ボタンを押してプランを作成（SimBrief）</p>
-                <p>フライトが{}件見つかりました<br></p>"#, flight_len));
+            let mut res = String::with_capacity(128 + flight_len * 256);
+
+            let _ = write!(
+                res,
+                r#"<p>ボタンを押してプランを作成（SimBrief）</p>
+                <p>フライトが{}件見つかりました<br></p>"#,
+                flight_len
+            );
+
             for num in &flight.num {
-                res.push_str(&format!(
-                        r#"<div class="result_a_frame">
-                            <a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;fltnum={0}&amp;orig={1}&amp;dest={2}" target="_blank" rel="noopener noreferrer">CJA{0}便のフライト</a>
-                    </div>"#, num, flight.dep, flight.arr));
+                let _ = write!(
+                    res,
+                    r#"<div class="result_a_frame">
+                    <a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;fltnum={0}&amp;orig={1}&amp;dest={2}" target="_blank" rel="noopener noreferrer">CJA{0}便のフライト</a>
+                    </div>"#,
+                    num, flight.dep, flight.arr
+                );
             }
+
+            res
         }
-        Err(_) => res.push_str(&format!(r#"<p>フライトが見つかりませんでした<br>臨時便を作成しますか？</p>
+        Err(_) => format!(
+            r#"<p>フライトが見つかりませんでした<br>臨時便を作成しますか？</p>
             <div class="result_a_frame">
                     <a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;orig={0}&amp;dest={1}" target="_blank" rel="noopener noreferrer">CJA臨時便のフライト</a>
-            </div>"#, icao_dep, icao_arr))
-    };
-
-    res
+            </div>"#,
+            icao_dep, icao_arr
+        ),
+    }
 }

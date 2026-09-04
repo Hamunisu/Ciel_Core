@@ -1,10 +1,10 @@
-// update: 2026/08/26
+// update: 2026/09/04
 
 use serde::Deserialize;
 use std::sync::OnceLock;
 use wasm_bindgen::prelude::*;
 
-use crate::module::{c_core, escape, input_check};
+use crate::module::{c_core, input_check};
 mod module;
 
 #[derive(Deserialize, Debug)]
@@ -29,13 +29,10 @@ static FLIGHTS_DATA: OnceLock<Vec<FlightsData>> = OnceLock::new();
 #[wasm_bindgen]
 pub fn search(departure: &str, arrival: &str) -> String {
     // 入力確認処理
-    let departure = escape(departure).to_uppercase();
-    let arrival = escape(arrival).to_uppercase();
-
     let (chk_dep, chk_arr) = match input_check(departure.trim(), arrival.trim()) {
         Ok((d, a)) => (d, a),
         Err(e) => return e,
     };
 
-    c_core(&chk_dep, &chk_arr)
+    c_core(&chk_dep.to_uppercase(), &chk_arr.to_uppercase())
 }
