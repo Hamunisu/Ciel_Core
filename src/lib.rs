@@ -34,5 +34,5 @@ pub fn search(departure: &str, arrival: &str) -> String {
         Err(e) => return e,
     };
 
-    c_core(&chk_dep.to_uppercase(), &chk_arr.to_uppercase())
+    c_core(&chk_dep.to_ascii_uppercase(), &chk_arr.to_ascii_uppercase())
 }

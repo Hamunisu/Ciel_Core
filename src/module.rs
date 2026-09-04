@@ -79,29 +79,29 @@ pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
 
             let _ = write!(
                 res,
-                r#"<p>ボタンを押してプランを作成（SimBrief）</p>
-                <p>フライトが{}件見つかりました<br></p>"#,
+                r#"<p>ボタンを押してプランを作成（SimBrief）</p><p>フライトが{}件見つかりました<br></p>"#,
                 flight_len
             );
 
             for num in &flight.num {
                 let _ = write!(
                     res,
-                    r#"<div class="result_a_frame">
-                    <a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;fltnum={0}&amp;orig={1}&amp;dest={2}" target="_blank" rel="noopener noreferrer">CJA{0}便のフライト</a>
-                    </div>"#,
+                    r#"<div class="result_a_frame"><a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;fltnum={0}&amp;orig={1}&amp;dest={2}" target="_blank" rel="noopener noreferrer">CJA{0}便のフライト</a></div>"#,
                     num, flight.dep, flight.arr
                 );
             }
 
             res
         }
-        Err(_) => format!(
-            r#"<p>フライトが見つかりませんでした<br>臨時便を作成しますか？</p>
-            <div class="result_a_frame">
-                    <a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;orig={0}&amp;dest={1}" target="_blank" rel="noopener noreferrer">CJA臨時便のフライト</a>
-            </div>"#,
-            icao_dep, icao_arr
-        ),
+        Err(_) => {
+            let mut res = String::with_capacity(512);
+            let _ = write!(
+                res,
+                r#"<p>フライトが見つかりませんでした<br>臨時便を作成しますか？</p><div class="result_a_frame"><a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;orig={0}&amp;dest={1}" target="_blank" rel="noopener noreferrer">CJA臨時便のフライト</a></div>"#,
+                icao_dep, icao_arr
+            );
+
+            res
+        }
     }
 }
