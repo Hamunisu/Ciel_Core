@@ -1,6 +1,6 @@
 use std::fmt::Write;
 
-use crate::{FLIGHTS_BYTES, FLIGHTS_DATA, FlightsData, ICAO_BYTES, ICAO_DATA, IcaoData};
+use crate::{FLIGHTS_DATA, ICAO_DATA};
 
 // 3or 4文字以内かつアルファベットであるかの確認 (in input_check)
 fn format_check(input: &str) -> Result<&str, String> {
@@ -31,32 +31,15 @@ pub(crate) fn input_check<'a>(
     }
 }
 
-// main下準備
-fn get_icao() -> &'static Vec<IcaoData> {
-    ICAO_DATA.get_or_init(|| {
-        postcard::from_bytes(ICAO_BYTES).expect("ICAOデータ取得で問題が発生しました")
-    })
-}
-
-fn get_flights() -> &'static Vec<FlightsData> {
-    FLIGHTS_DATA.get_or_init(|| {
-        postcard::from_bytes(FLIGHTS_BYTES).expect("NUMBERデータ取得で問題が発生しました")
-    })
-}
-
 fn airport(input: &str) -> Result<&'static str, String> {
-    let icao_data = get_icao();
-
-    match icao_data.binary_search_by(|data| data.input.cmp(input)) {
-        Ok(found) => Ok(icao_data[found].icao),
+    match ICAO_DATA.binary_search_by(|data| data.input.cmp(input)) {
+        Ok(found) => Ok(ICAO_DATA[found].icao),
         Err(_) => Err("入力エラー".to_string()),
     }
 }
 
 // main
 pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
-    let flights = get_flights();
-
     // 入力消滅->DBの文字に変換
     let (icao_dep, icao_arr) = match (airport(departure), airport(arrival)) {
         (Ok(d), Ok(a)) => (d, a),
@@ -71,9 +54,9 @@ pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
         }
     };
 
-    match flights.binary_search_by(|data| (data.dep, data.arr).cmp(&(icao_dep, icao_arr))) {
+    match FLIGHTS_DATA.binary_search_by(|data| (data.dep, data.arr).cmp(&(icao_dep, icao_arr))) {
         Ok(found) => {
-            let flight = &flights[found];
+            let flight = &FLIGHTS_DATA[found];
             let flight_len = flight.num.len();
             let mut res = String::with_capacity(128 + flight_len * 256);
 
