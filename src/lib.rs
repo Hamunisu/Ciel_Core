@@ -7,6 +7,9 @@ use wasm_bindgen::prelude::*;
 use crate::module::{c_core, input_check};
 mod module;
 
+#[cfg(test)]
+mod tests;
+
 #[derive(Deserialize, Debug)]
 struct IcaoData {
     input: &'static str,
@@ -21,14 +24,19 @@ struct FlightsData {
 }
 
 static ICAO_BYTES: &[u8] = include_bytes!("../postcard/icao.ciel");
+
+#[expect(clippy::expect_used, reason = "埋め込みデータ")]
 static ICAO_DATA: LazyLock<Vec<IcaoData>> =
     LazyLock::new(|| postcard::from_bytes(ICAO_BYTES).expect("ICAOデータ取得で問題が発生しました"));
 
 static FLIGHTS_BYTES: &[u8] = include_bytes!("../postcard/number.ciel");
+
+#[expect(clippy::expect_used, reason = "埋め込みデータ")]
 static FLIGHTS_DATA: LazyLock<Vec<FlightsData>> = LazyLock::new(|| {
     postcard::from_bytes(FLIGHTS_BYTES).expect("NUMBERデータ取得で問題が発生しました")
 });
 
+#[must_use]
 #[wasm_bindgen]
 pub fn search(departure: &str, arrival: &str) -> String {
     // 入力確認処理

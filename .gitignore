@@ -4,3 +4,7 @@ postcard/
 Cargo.lock
 **/*.rs.bk
 .DS_Store
+about.hbs
+about.toml
+licenses.html
+ciel.build
