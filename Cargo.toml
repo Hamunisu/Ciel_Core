@@ -25,7 +25,7 @@ wasm-opt = ["--enable-bulk-memory", "-Os"]
 [lints.rust]
 unsafe_code = "forbid"
 
-# cargo clippy --all-targets --features builder
+# cargo clippy --all-targets
 [lints.clippy]
 pedantic = { level = "warn", priority = -1 }
 unwrap_used = "warn"
