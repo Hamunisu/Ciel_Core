@@ -1,6 +1,5 @@
-use std::fmt::Write;
-
 use crate::{FLIGHTS_DATA, ICAO_DATA};
+use std::fmt::Write;
 
 // 3or 4文字以内かつアルファベットであるかの確認 (in input_check)
 fn format_check(input: &str) -> Result<&str, String> {
@@ -33,8 +32,14 @@ pub(crate) fn input_check<'a>(
 
 fn airport(input: &str) -> Result<&'static str, String> {
     match ICAO_DATA.binary_search_by(|data| data.input.cmp(input)) {
-        Ok(found) => Ok(ICAO_DATA[found].icao),
-        Err(_) => Err("入力エラー".to_string()),
+        Ok(found) => {
+            let icao_data = ICAO_DATA
+                .get(found)
+                .ok_or_else(|| "<p>icaoデータが取得できませんでした。</p>".to_string())?;
+
+            Ok(icao_data.icao)
+        }
+        Err(_) => Err("<p>入力エラー</p>".to_string()),
     }
 }
 
@@ -54,16 +59,16 @@ pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
         }
     };
 
-    match FLIGHTS_DATA.binary_search_by(|data| (data.dep, data.arr).cmp(&(icao_dep, icao_arr))) {
-        Ok(found) => {
-            let flight = &FLIGHTS_DATA[found];
+    if let Ok(found) =
+        FLIGHTS_DATA.binary_search_by(|data| (data.dep, data.arr).cmp(&(icao_dep, icao_arr)))
+    {
+        if let Some(flight) = FLIGHTS_DATA.get(found) {
             let flight_len = flight.num.len();
             let mut res = String::with_capacity(128 + flight_len * 256);
 
             let _ = write!(
                 res,
-                r#"<p>ボタンを押してプランを作成（SimBrief）</p><p>フライトが{}件見つかりました<br></p>"#,
-                flight_len
+                "<p>ボタンを押してプランを作成（SimBrief）</p><p>フライトが{flight_len}件見つかりました<br></p>"
             );
 
             for num in &flight.num {
@@ -75,16 +80,12 @@ pub(crate) fn c_core(departure: &str, arrival: &str) -> String {
             }
 
             res
+        } else {
+            "<p>便名データが取得できませんでした。</p>".to_string()
         }
-        Err(_) => {
-            let mut res = String::with_capacity(512);
-            let _ = write!(
-                res,
-                r#"<p>フライトが見つかりませんでした<br>臨時便を作成しますか？</p><div class="result_a_frame"><a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;orig={0}&amp;dest={1}" target="_blank" rel="noopener noreferrer">CJA臨時便のフライト</a></div>"#,
-                icao_dep, icao_arr
-            );
-
-            res
-        }
+    } else {
+        format!(
+            r#"<p>フライトが見つかりませんでした<br>臨時便を作成しますか？</p><div class="result_a_frame"><a href="https://dispatch.simbrief.com/options/custom?airline=CJA&amp;orig={icao_dep}&amp;dest={icao_arr}" target="_blank" rel="noopener noreferrer">CJA臨時便のフライト</a></div>"#,
+        )
     }
 }
