@@ -1,7 +1,6 @@
 pkg/
 postcard/
 /target/
-Cargo.lock
 **/*.rs.bk
 .DS_Store
 about.hbs
