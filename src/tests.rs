@@ -1,6 +1,6 @@
 // --------------------------------テスト--------------------------------
 
-use crate::{FLIGHTS_DATA, ICAO_DATA};
+use crate::{FLIGHTS_DATA, ICAO_DATA, num_search};
 
 #[test]
 fn data_check() {
@@ -24,4 +24,12 @@ fn sort_test() {
             assert!((a.dep, a.arr) < (b.dep, b.arr));
         }
     }
+}
+
+#[test]
+fn num_test() {
+    let rjtt_rjoo = num_search("1600").unwrap();
+    assert_eq!(rjtt_rjoo.dep, "RJTT");
+    assert_eq!(rjtt_rjoo.arr, "RJOO");
+    assert_eq!(rjtt_rjoo.num, 1600);
 }
