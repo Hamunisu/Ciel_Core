@@ -28,6 +28,23 @@
         />
         <button id="enter">search</button>
         <div id="result"></div>
+
+        <input
+            type="number"
+            min="1"
+            max="9999"
+            id="num"
+            class="flight_input"
+            placeholder="Flight Number"
+            maxlength="4"
+        />
+
+        <button id="enter_num">number search</button>
+        <div id="number_result">
+            <p id="res_dep"/><p id="res_arr"/><p id="res_num"/>
+        </div>
+        <div id="error_num"></div>
+
         <script type="module" src="./wasm.js"></script>
     </body>
 </html>
